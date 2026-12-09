@@ -5,57 +5,58 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mibanda Mod Loader — Скачать</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: #121214;
-            color: #f4f4f5;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            background: #121214; color: #f4f4f5;
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
             padding: 20px;
         }
         .card {
-            background: #1a1b1e;
-            border: 1px solid #2c2d32;
-            border-radius: 16px;
-            padding: 40px 36px;
-            max-width: 380px;
-            width: 100%;
-            text-align: center;
+            background: #1a1b1e; border: 1px solid #2c2d32; border-radius: 16px;
+            padding: 40px 36px; max-width: 460px; width: 100%; text-align: center;
         }
-        h1 {
-            font-size: 22px;
-            font-weight: 700;
-            margin-bottom: 6px;
-            color: #f4f4f5;
-        }
-        .subtitle {
-            font-size: 13px;
-            color: #71717a;
-            margin-bottom: 32px;
-        }
+        h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+        .subtitle { font-size: 13px; color: #71717a; margin-bottom: 32px; }
         .download-btn {
-            display: inline-block;
-            width: 100%;
-            padding: 14px 24px;
-            background: #6366f1;
-            color: #fff;
-            border: none;
-            border-radius: 10px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            text-decoration: none;
+            display: inline-block; width: 100%; padding: 14px 24px;
+            background: #6366f1; color: #fff; border: none; border-radius: 10px;
+            font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none;
             transition: background 0.15s;
         }
-        .download-btn:hover {
-            background: #4f46e5;
+        .download-btn:hover { background: #4f46e5; }
+
+        /* Гайд */
+        .guide {
+            margin-top: 32px; padding-top: 24px;
+            border-top: 1px solid #2c2d32; text-align: left;
+        }
+        .guide h2 {
+            font-size: 15px; font-weight: 700; margin-bottom: 16px;
+            color: #f4f4f5;
+        }
+        .step {
+            display: flex; gap: 12px; margin-bottom: 16px;
+            font-size: 13px; color: #a1a1aa; line-height: 1.55;
+        }
+        .step-num {
+            flex-shrink: 0; width: 22px; height: 22px; border-radius: 6px;
+            background: #6366f1; color: #fff; font-size: 12px; font-weight: 700;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .step b { color: #f4f4f5; font-weight: 600; }
+        .mock-btn {
+            display: inline-block; padding: 3px 8px; border-radius: 6px;
+            font-size: 11px; font-weight: 600; vertical-align: middle;
+            margin: 0 2px;
+        }
+        .mock-accent { background: #6366f1; color: #fff; }
+        .mock-dark { background: #121214; color: #f4f4f5; border: 1px solid #2c2d32; }
+        .mock-yellow { background: #f59e0b; color: #1a1b1e; }
+        .note {
+            margin-top: 14px; padding: 10px 12px; background: #121214;
+            border: 1px solid #2c2d32; border-radius: 8px;
+            font-size: 12px; color: #71717a; line-height: 1.5;
         }
     </style>
 </head>
@@ -68,18 +69,34 @@
     <a id="download-btn" class="download-btn" href="#">
         ⬇ Скачать последнюю версию
     </a>
+
+    <div class="guide">
+        <h2>Как установить моды</h2>
+
+        <div class="step">
+            <span class="step-num">1</span>
+            <span>Через <b>Modrinth</b> (а также Prism и другие лаунчеры) найди папку с модами и скопируй путь к ней.</span>
+        </div>
+
+        <div class="step">
+            <span class="step-num">2</span>
+            <span>В приложении нажми <span class="mock-btn mock-dark">Выбрать папку</span> и вставь скопированный путь.</span>
+        </div>
+
+        <div class="step">
+            <span class="step-num">3</span>
+            <span>Нажми на <span class="mock-btn mock-dark">⟳</span> рядом с <span class="mock-btn mock-yellow">Скачать новые</span>. Если есть новые неустановленные моды — нажми <span class="mock-btn mock-yellow">Скачать новые</span>, после чего придёт уведомление о скачивании недостающих модов. Если модов совсем нет — жми <span class="mock-btn mock-dark">Скачать сборку</span>.</span>
+        </div>
+
+        <div class="note">
+            ⚠️ Примечание: если в указанном пути уже есть какая-то иная сборка, то она <b>удалится</b> и заменится на эту.
+        </div>
+    </div>
 </div>
 
 <script>
-    // ============================================================
-    // ⚠️ ЗАМЕНИТЕ НА ВАШИ ДАННЫЕ GITHUB
-    // ============================================================
-    const GITHUB_USER = "eendychan";
+    const GITHUB_USER = "ВАШ_ЛОГИН";
     const GITHUB_REPO = "MibandaModLoader";
-    // ============================================================
-
-    // Прямая ссылка на exe из последнего релиза.
-    // GitHub сам отдаст файл и начнёт скачивание при клике.
     document.getElementById('download-btn').href =
         `https://github.com/${GITHUB_USER}/${GITHUB_REPO}/releases/latest/download/MibandaModLoader.exe`;
 </script>
