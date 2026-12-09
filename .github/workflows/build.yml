@@ -1,0 +1,40 @@
+name: Build MibandaModLoader
+
+on:
+  push:
+    tags:
+      - 'v*'          # запускается при пуше тега вида v1.0, v2.3 и т.д.
+  workflow_dispatch:   # плюс можно запустить вручную из вкладки Actions
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write   # нужно, чтобы создать Release
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install requests pyinstaller
+
+      - name: Build exe
+        run: |
+          pyinstaller -F -w -n MibandaModLoader main.py
+
+      - name: Create Release and upload exe
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/MibandaModLoader.exe
+          name: Release ${{ github.ref_name }}
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
