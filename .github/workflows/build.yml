@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - main
+    paths:
+      - 'main.py'
+      - 'requirements.txt'
+      - '.github/workflows/build.yml'
   workflow_dispatch:
 
 permissions:
@@ -36,7 +40,13 @@ jobs:
         id: tag
         shell: bash
         run: |
-          TAG="v$(git rev-parse --short HEAD)"
+          BASE="v$(git rev-parse --short HEAD)"
+          TAG="$BASE"
+          i=1
+          while git ls-remote --tags origin | grep -q "refs/tags/$TAG$"; do
+            TAG="$BASE-$i"
+            i=$((i+1))
+          done
           echo "tag=$TAG" >> $GITHUB_OUTPUT
           git tag $TAG
           git push origin $TAG
