@@ -2,19 +2,22 @@ name: Build MibandaModLoader
 
 on:
   push:
-    tags:
-      - 'v*'          # запускается при пуше тега вида v1.0, v2.3 и т.д.
-  workflow_dispatch:   # плюс можно запустить вручную из вкладки Actions
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
     runs-on: windows-latest
-    permissions:
-      contents: write   # нужно, чтобы создать Release
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -29,11 +32,25 @@ jobs:
         run: |
           pyinstaller -F -w -n MibandaModLoader main.py
 
+      - name: Auto-create tag
+        id: tag
+        shell: bash
+        run: |
+          # Берём короткий SHA коммита как версию
+          TAG="v$(git rev-parse --short HEAD)"
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+          # Создаём тег локально и пушим на GitHub
+          git tag $TAG
+          git push origin $TAG
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Create Release and upload exe
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.tag.outputs.tag }}
           files: dist/MibandaModLoader.exe
-          name: Release ${{ github.ref_name }}
+          name: Release ${{ steps.tag.outputs.tag }}
           draft: false
           prerelease: false
         env:
