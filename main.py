@@ -5,7 +5,7 @@ import threading
 import requests
 
 # ============================================================
-GITHUB_USER = "ВАШ_ЛОГИН"
+GITHUB_USER = "eendychan"
 GITHUB_REPO = "MibandaModLoader"
 BRANCH = "main"
 APP_VERSION = "1.0.0"
