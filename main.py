@@ -13,7 +13,7 @@ APP_VERSION = "1.0.0"
 
 API_BASE = f"https://api.github.com/repos/{GITHUB_USER}/{GITHUB_REPO}/contents"
 
-# ---- Палитра из huEVO clicker ----
+# ---- Палитра как у сайта ----
 BG         = "#121214"
 SURFACE    = "#1a1b1e"
 SURFACE_HOV= "#222327"
@@ -26,11 +26,6 @@ GREEN_COL  = "#3c763d"
 RED_COL    = "#E0262B"
 YELLOW     = "#f59e0b"
 
-FONT_TITLE = ("Segoe UI", 9, "bold")
-FONT_BODY  = ("Segoe UI", 9)
-FONT_MONO  = ("Consolas", 9)
-FONT_TINY  = ("Segoe UI", 8)
-
 ctk.set_appearance_mode("dark")
 
 
@@ -38,7 +33,7 @@ class MibandaModLoader(ctk.CTk):
     def __init__(self):
         super().__init__()
         self.title(f"MibandaModLoader v{APP_VERSION}")
-        self.geometry("300x300")
+        self.geometry("360x340")
         self.resizable(False, False)
         self.configure(fg_color=BG)
 
@@ -47,82 +42,82 @@ class MibandaModLoader(ctk.CTk):
 
     # ------------------------------------------------------
     def _build_ui(self):
+        # Карточка по центру, как на сайте
+        self.card = ctk.CTkFrame(
+            self, fg_color=SURFACE, corner_radius=16,
+            border_width=1, border_color=BORDER
+        )
+        self.card.pack(fill="both", expand=True, padx=18, pady=18)
+
         # Заголовок
-        header = ctk.CTkFrame(self, fg_color=BG, height=28)
-        header.pack(fill="x", side="top")
-        header.pack_propagate(False)
+        ctk.CTkLabel(
+            self.card, text="Mibanda Mod Loader",
+            text_color=TEXT, font=ctk.CTkFont(family="Segoe UI", size=18, weight="bold")
+        ).pack(pady=(22, 2))
 
-        ctk.CTkLabel(header, text="Mibanda Mod Loader", text_color=TEXT_MUTED,
-                     font=ctk.CTkFont(family="Segoe UI", size=10, weight="bold")
-                     ).pack(side="left", padx=10)
-
-        main = ctk.CTkFrame(self, fg_color=BG)
-        main.pack(fill="both", expand=True, padx=12, pady=(2, 10))
+        ctk.CTkLabel(
+            self.card, text="Загрузчик модов для сервера",
+            text_color=TEXT_MUTED, font=ctk.CTkFont(family="Segoe UI", size=11)
+        ).pack(pady=(0, 18))
 
         # 1. Папка с модами
-        ctk.CTkLabel(main, text="Папка с модами", text_color=TEXT_MUTED,
-                     font=ctk.CTkFont(family="Segoe UI", size=9, weight="bold"),
-                     anchor="w").pack(fill="x", pady=(0, 2))
+        ctk.CTkLabel(
+            self.card, text="Папка с модами", text_color=TEXT_MUTED,
+            font=ctk.CTkFont(family="Segoe UI", size=10, weight="bold"), anchor="w"
+        ).pack(fill="x", padx=22, pady=(0, 2))
 
         self.path_label = ctk.CTkLabel(
-            main, text="Не выбрана", text_color=TEXT_MUTED,
-            font=ctk.CTkFont(family="Consolas", size=9),
-            anchor="w", justify="left", wraplength=270
+            self.card, text="Не выбрана", text_color=TEXT_MUTED,
+            font=ctk.CTkFont(family="Consolas", size=10),
+            anchor="w", justify="left", wraplength=300
         )
-        self.path_label.pack(fill="x", pady=(0, 4))
+        self.path_label.pack(fill="x", padx=22, pady=(0, 8))
 
         self.btn_choose = ctk.CTkButton(
-            main, text="Выбрать папку", height=28, corner_radius=6,
-            fg_color=SURFACE, hover_color=SURFACE_HOV,
-            text_color=TEXT, border_width=1, border_color=BORDER,
-            font=ctk.CTkFont(family="Segoe UI", size=9),
+            self.card, text="Выбрать папку", height=32, corner_radius=8,
+            fg_color=BG, hover_color=SURFACE_HOV, text_color=TEXT,
+            border_width=1, border_color=BORDER,
+            font=ctk.CTkFont(family="Segoe UI", size=11),
             command=self._choose_folder
         )
-        self.btn_choose.pack(fill="x", pady=(0, 8))
+        self.btn_choose.pack(fill="x", padx=22, pady=(0, 14))
 
-        # 2. Строка "Скачать новые": маленькая перезагрузка слева + основная кнопка
-        row_recent = ctk.CTkFrame(main, fg_color=BG)
-        row_recent.pack(fill="x", pady=(0, 2))
+        # 2. Строка recent
+        row_recent = ctk.CTkFrame(self.card, fg_color="transparent")
+        row_recent.pack(fill="x", padx=22, pady=(0, 2))
 
         self.btn_refresh = ctk.CTkButton(
-            row_recent, text="⟳", width=30, height=30, corner_radius=6,
-            fg_color=SURFACE, hover_color=SURFACE_HOV,
-            text_color=TEXT_MUTED, border_width=1, border_color=BORDER,
-            font=ctk.CTkFont(family="Segoe UI", size=12),
+            row_recent, text="⟳", width=34, height=34, corner_radius=8,
+            fg_color=BG, hover_color=SURFACE_HOV, text_color=TEXT_MUTED,
+            border_width=1, border_color=BORDER,
+            font=ctk.CTkFont(family="Segoe UI", size=13),
             command=self._check_recent
         )
-        self.btn_refresh.pack(side="left", padx=(0, 6))
+        self.btn_refresh.pack(side="left", padx=(0, 8))
 
         self.btn_download_recent = ctk.CTkButton(
-            row_recent, text="Скачать новые", height=30, corner_radius=6,
-            fg_color=YELLOW, hover_color="#d97706",
-            text_color="#1a1b1e",
-            font=ctk.CTkFont(family="Segoe UI", size=9, weight="bold"),
+            row_recent, text="Скачать новые", height=34, corner_radius=8,
+            fg_color=YELLOW, hover_color="#d97706", text_color="#1a1b1e",
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
             command=self._download_recent
         )
         self.btn_download_recent.pack(side="left", fill="x", expand=True)
 
         self.recent_status = ctk.CTkLabel(
-            main, text="", text_color=TEXT_MUTED,
-            font=ctk.CTkFont(family="Segoe UI", size=8),
-            anchor="w"
+            self.card, text="", text_color=TEXT_MUTED,
+            font=ctk.CTkFont(family="Segoe UI", size=10), anchor="w"
         )
-        self.recent_status.pack(fill="x", pady=(2, 8))
+        self.recent_status.pack(fill="x", padx=22, pady=(4, 12))
 
-        # 3. Полная сборка — стиль как у основных кнопок huEVO
+        # 3. Полная сборка
         self.btn_download_full = ctk.CTkButton(
-            main, text="Скачать сборку", height=32, corner_radius=6,
-            fg_color=SURFACE, hover_color=SURFACE_HOV,
-            text_color=TEXT, border_width=1, border_color=BORDER,
-            font=ctk.CTkFont(family="Segoe UI", size=9, weight="bold"),
+            self.card, text="Скачать сборку", height=36, corner_radius=8,
+            fg_color=BG, hover_color=SURFACE_HOV, text_color=TEXT,
+            border_width=1, border_color=BORDER,
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
             command=self._download_full
         )
-        self.btn_download_full.pack(fill="x", pady=(0, 4))
-
-        # Подпись снизу как в huEVO
-        ctk.CTkLabel(main, text="recent · full_pack", text_color=TEXT_MUTED,
-                     font=ctk.CTkFont(family="Segoe UI", size=8)
-                     ).pack(side="bottom", pady=(6, 0))
+        self.btn_download_full.pack(fill="x", padx=22, pady=(0, 18))
 
     # ------------------------------------------------------
     def _choose_folder(self):
@@ -157,8 +152,9 @@ class MibandaModLoader(ctk.CTk):
         remote = self._fetch_remote_list("recent")
         if not remote:
             self.recent_status.configure(text="В recent нет файлов", text_color=TEXT_MUTED)
-            self.btn_download_recent.configure(text="Скачать новые", fg_color=YELLOW,
-                                               hover_color="#d97706", text_color="#1a1b1e")
+            self.btn_download_recent.configure(
+                text="Скачать новые", fg_color=YELLOW,
+                hover_color="#d97706", text_color="#1a1b1e")
             return
 
         local = set(os.listdir(self.mod_path))
