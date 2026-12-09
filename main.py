@@ -5,7 +5,7 @@ import threading
 import requests
 
 # ============================================================
-GITHUB_USER = "eendychan"
+GITHUB_USER = "ВАШ_ЛОГИН"
 GITHUB_REPO = "MibandaModLoader"
 BRANCH = "main"
 APP_VERSION = "1.0.0"
@@ -13,7 +13,6 @@ APP_VERSION = "1.0.0"
 
 API_BASE = f"https://api.github.com/repos/{GITHUB_USER}/{GITHUB_REPO}/contents"
 
-# ---- Палитра как у сайта ----
 BG         = "#121214"
 SURFACE    = "#1a1b1e"
 SURFACE_HOV= "#222327"
@@ -33,34 +32,26 @@ class MibandaModLoader(ctk.CTk):
     def __init__(self):
         super().__init__()
         self.title(f"MibandaModLoader v{APP_VERSION}")
-        self.geometry("360x340")
+        self.geometry("360x380")   # увеличено, чтобы кнопка «Скачать сборку» была видна
         self.resizable(False, False)
         self.configure(fg_color=BG)
 
         self.mod_path = ""
         self._build_ui()
 
-    # ------------------------------------------------------
     def _build_ui(self):
-        # Карточка по центру, как на сайте
         self.card = ctk.CTkFrame(
             self, fg_color=SURFACE, corner_radius=16,
             border_width=1, border_color=BORDER
         )
         self.card.pack(fill="both", expand=True, padx=18, pady=18)
 
-        # Заголовок
         ctk.CTkLabel(
             self.card, text="Mibanda Mod Loader",
             text_color=TEXT, font=ctk.CTkFont(family="Segoe UI", size=18, weight="bold")
-        ).pack(pady=(22, 2))
+        ).pack(pady=(22, 14))
 
-        ctk.CTkLabel(
-            self.card, text="Загрузчик модов для сервера",
-            text_color=TEXT_MUTED, font=ctk.CTkFont(family="Segoe UI", size=11)
-        ).pack(pady=(0, 18))
-
-        # 1. Папка с модами
+        # 1. Папка
         ctk.CTkLabel(
             self.card, text="Папка с модами", text_color=TEXT_MUTED,
             font=ctk.CTkFont(family="Segoe UI", size=10, weight="bold"), anchor="w"
@@ -82,7 +73,7 @@ class MibandaModLoader(ctk.CTk):
         )
         self.btn_choose.pack(fill="x", padx=22, pady=(0, 14))
 
-        # 2. Строка recent
+        # 2. Recent
         row_recent = ctk.CTkFrame(self.card, fg_color="transparent")
         row_recent.pack(fill="x", padx=22, pady=(0, 2))
 
@@ -119,7 +110,6 @@ class MibandaModLoader(ctk.CTk):
         )
         self.btn_download_full.pack(fill="x", padx=22, pady=(0, 18))
 
-    # ------------------------------------------------------
     def _choose_folder(self):
         path = filedialog.askdirectory(title="Выберите папку для модов")
         if path:
@@ -131,18 +121,24 @@ class MibandaModLoader(ctk.CTk):
         url = f"{API_BASE}/{folder}?ref={BRANCH}"
         try:
             r = requests.get(url, timeout=15)
-            if r.status_code == 200:
-                return [i["name"] for i in r.json() if i["type"] == "file"]
+            if r.status_code != 200:
+                return []
+            data = r.json()
+            if not isinstance(data, list):
+                return []
+            return [i["name"] for i in data if i.get("type") == "file"]
         except Exception:
-            pass
-        return []
+            return []
 
     def _fetch_remote_files_with_urls(self, folder):
         url = f"{API_BASE}/{folder}?ref={BRANCH}"
         r = requests.get(url, timeout=15)
         r.raise_for_status()
-        return [(i["name"], i["download_url"]) for i in r.json()
-                if i["type"] == "file" and i.get("download_url")]
+        data = r.json()
+        if not isinstance(data, list):
+            return []
+        return [(i["name"], i["download_url"]) for i in data
+                if i.get("type") == "file" and i.get("download_url")]
 
     def _check_recent(self):
         if not self.mod_path:
@@ -151,7 +147,8 @@ class MibandaModLoader(ctk.CTk):
 
         remote = self._fetch_remote_list("recent")
         if not remote:
-            self.recent_status.configure(text="В recent нет файлов", text_color=TEXT_MUTED)
+            self.recent_status.configure(
+                text="В recent нет файлов (проверьте папку в репозитории)", text_color=TEXT_MUTED)
             self.btn_download_recent.configure(
                 text="Скачать новые", fg_color=YELLOW,
                 hover_color="#d97706", text_color="#1a1b1e")
