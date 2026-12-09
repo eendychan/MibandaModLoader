@@ -26,7 +26,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install requests pyinstaller
+          pip install -r requirements.txt pyinstaller
 
       - name: Build exe
         run: |
@@ -36,10 +36,8 @@ jobs:
         id: tag
         shell: bash
         run: |
-          # Берём короткий SHA коммита как версию
           TAG="v$(git rev-parse --short HEAD)"
           echo "tag=$TAG" >> $GITHUB_OUTPUT
-          # Создаём тег локально и пушим на GitHub
           git tag $TAG
           git push origin $TAG
         env:
