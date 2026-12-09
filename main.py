@@ -13,64 +13,123 @@ APP_VERSION = "1.0.0"
 
 API_BASE = f"https://api.github.com/repos/{GITHUB_USER}/{GITHUB_REPO}/contents"
 
+# ---- Палитра из huEVO clicker ----
+BG         = "#121214"
+SURFACE    = "#1a1b1e"
+SURFACE_HOV= "#222327"
+BORDER     = "#2c2d32"
+TEXT       = "#f4f4f5"
+TEXT_MUTED = "#71717a"
+ACCENT     = "#6366f1"
+ACCENT_HOV = "#4f46e5"
+GREEN_COL  = "#3c763d"
+RED_COL    = "#E0262B"
+YELLOW     = "#f59e0b"
+
+FONT_TITLE = ("Segoe UI", 9, "bold")
+FONT_BODY  = ("Segoe UI", 9)
+FONT_MONO  = ("Consolas", 9)
+FONT_TINY  = ("Segoe UI", 8)
+
 ctk.set_appearance_mode("dark")
-ctk.set_default_color_theme("blue")
 
 
 class MibandaModLoader(ctk.CTk):
     def __init__(self):
         super().__init__()
         self.title(f"MibandaModLoader v{APP_VERSION}")
-        self.geometry("380x260")
+        self.geometry("300x300")
         self.resizable(False, False)
+        self.configure(fg_color=BG)
 
         self.mod_path = ""
         self._build_ui()
 
+    # ------------------------------------------------------
     def _build_ui(self):
         # Заголовок
-        title = ctk.CTkLabel(self, text="Mibanda Mod Loader",
-                             font=ctk.CTkFont(size=16, weight="bold"))
-        title.pack(pady=(14, 2))
+        header = ctk.CTkFrame(self, fg_color=BG, height=28)
+        header.pack(fill="x", side="top")
+        header.pack_propagate(False)
+
+        ctk.CTkLabel(header, text="Mibanda Mod Loader", text_color=TEXT_MUTED,
+                     font=ctk.CTkFont(family="Segoe UI", size=10, weight="bold")
+                     ).pack(side="left", padx=10)
+
+        main = ctk.CTkFrame(self, fg_color=BG)
+        main.pack(fill="both", expand=True, padx=12, pady=(2, 10))
 
         # 1. Папка с модами
-        ctk.CTkLabel(self, text="Папка с модами", anchor="w",
-                     font=ctk.CTkFont(size=12, weight="bold")).pack(fill="x", padx=16, pady=(10, 0))
-        self.path_label = ctk.CTkLabel(self, text="Не выбрана", anchor="w",
-                                       text_color="gray", font=ctk.CTkFont(size=11))
-        self.path_label.pack(fill="x", padx=16)
+        ctk.CTkLabel(main, text="Папка с модами", text_color=TEXT_MUTED,
+                     font=ctk.CTkFont(family="Segoe UI", size=9, weight="bold"),
+                     anchor="w").pack(fill="x", pady=(0, 2))
 
-        ctk.CTkButton(self, text="Выбрать папку", height=30, corner_radius=8,
-                      command=self._choose_folder).pack(fill="x", padx=16, pady=(6, 10))
+        self.path_label = ctk.CTkLabel(
+            main, text="Не выбрана", text_color=TEXT_MUTED,
+            font=ctk.CTkFont(family="Consolas", size=9),
+            anchor="w", justify="left", wraplength=270
+        )
+        self.path_label.pack(fill="x", pady=(0, 4))
 
-        # 2. Recent
-        frame_recent = ctk.CTkFrame(self, fg_color="transparent")
-        frame_recent.pack(fill="x", padx=16)
+        self.btn_choose = ctk.CTkButton(
+            main, text="Выбрать папку", height=28, corner_radius=6,
+            fg_color=SURFACE, hover_color=SURFACE_HOV,
+            text_color=TEXT, border_width=1, border_color=BORDER,
+            font=ctk.CTkFont(family="Segoe UI", size=9),
+            command=self._choose_folder
+        )
+        self.btn_choose.pack(fill="x", pady=(0, 8))
 
-        self.btn_refresh = ctk.CTkButton(frame_recent, text="⟳", width=34, height=34,
-                                         corner_radius=8, command=self._check_recent)
+        # 2. Строка "Скачать новые": маленькая перезагрузка слева + основная кнопка
+        row_recent = ctk.CTkFrame(main, fg_color=BG)
+        row_recent.pack(fill="x", pady=(0, 2))
+
+        self.btn_refresh = ctk.CTkButton(
+            row_recent, text="⟳", width=30, height=30, corner_radius=6,
+            fg_color=SURFACE, hover_color=SURFACE_HOV,
+            text_color=TEXT_MUTED, border_width=1, border_color=BORDER,
+            font=ctk.CTkFont(family="Segoe UI", size=12),
+            command=self._check_recent
+        )
         self.btn_refresh.pack(side="left", padx=(0, 6))
 
-        self.btn_download_recent = ctk.CTkButton(frame_recent, text="Скачать новые",
-                                                 height=34, corner_radius=8,
-                                                 fg_color="#c9a227", hover_color="#b08f1f",
-                                                 command=self._download_recent)
+        self.btn_download_recent = ctk.CTkButton(
+            row_recent, text="Скачать новые", height=30, corner_radius=6,
+            fg_color=YELLOW, hover_color="#d97706",
+            text_color="#1a1b1e",
+            font=ctk.CTkFont(family="Segoe UI", size=9, weight="bold"),
+            command=self._download_recent
+        )
         self.btn_download_recent.pack(side="left", fill="x", expand=True)
 
-        self.recent_status = ctk.CTkLabel(self, text="", anchor="w",
-                                          font=ctk.CTkFont(size=11))
-        self.recent_status.pack(fill="x", padx=16, pady=(4, 0))
+        self.recent_status = ctk.CTkLabel(
+            main, text="", text_color=TEXT_MUTED,
+            font=ctk.CTkFont(family="Segoe UI", size=8),
+            anchor="w"
+        )
+        self.recent_status.pack(fill="x", pady=(2, 8))
 
-        # 3. Полная сборка
-        ctk.CTkButton(self, text="Скачать сборку", height=36, corner_radius=8,
-                      fg_color="#3a3a3a", hover_color="#4a4a4a",
-                      command=self._download_full).pack(fill="x", padx=16, pady=(14, 16))
+        # 3. Полная сборка — стиль как у основных кнопок huEVO
+        self.btn_download_full = ctk.CTkButton(
+            main, text="Скачать сборку", height=32, corner_radius=6,
+            fg_color=SURFACE, hover_color=SURFACE_HOV,
+            text_color=TEXT, border_width=1, border_color=BORDER,
+            font=ctk.CTkFont(family="Segoe UI", size=9, weight="bold"),
+            command=self._download_full
+        )
+        self.btn_download_full.pack(fill="x", pady=(0, 4))
 
+        # Подпись снизу как в huEVO
+        ctk.CTkLabel(main, text="recent · full_pack", text_color=TEXT_MUTED,
+                     font=ctk.CTkFont(family="Segoe UI", size=8)
+                     ).pack(side="bottom", pady=(6, 0))
+
+    # ------------------------------------------------------
     def _choose_folder(self):
         path = filedialog.askdirectory(title="Выберите папку для модов")
         if path:
             self.mod_path = path
-            self.path_label.configure(text=path, text_color="white")
+            self.path_label.configure(text=path, text_color=TEXT)
             self._check_recent()
 
     def _fetch_remote_list(self, folder):
@@ -92,27 +151,31 @@ class MibandaModLoader(ctk.CTk):
 
     def _check_recent(self):
         if not self.mod_path:
-            self.recent_status.configure(text="Сначала выберите папку", text_color="red")
+            self.recent_status.configure(text="Сначала выберите папку", text_color=RED_COL)
             return
 
         remote = self._fetch_remote_list("recent")
         if not remote:
-            self.recent_status.configure(text="В recent нет файлов", text_color="gray")
-            self.btn_download_recent.configure(text="Скачать новые", fg_color="#c9a227",
-                                               hover_color="#b08f1f", text_color="white")
+            self.recent_status.configure(text="В recent нет файлов", text_color=TEXT_MUTED)
+            self.btn_download_recent.configure(text="Скачать новые", fg_color=YELLOW,
+                                               hover_color="#d97706", text_color="#1a1b1e")
             return
 
         local = set(os.listdir(self.mod_path))
         missing = [f for f in remote if f not in local]
 
         if missing:
-            self.btn_download_recent.configure(text="!  Скачать новые", fg_color="#c9a227",
-                                               hover_color="#b08f1f", text_color="black")
-            self.recent_status.configure(text=f"Не хватает модов: {len(missing)}", text_color="#e0c060")
+            self.btn_download_recent.configure(
+                text="!  Скачать новые", fg_color=YELLOW,
+                hover_color="#d97706", text_color="#1a1b1e")
+            self.recent_status.configure(
+                text=f"Не хватает модов: {len(missing)}", text_color=YELLOW)
         else:
-            self.btn_download_recent.configure(text="✓  Скачать новые", fg_color="#2e9e5b",
-                                               hover_color="#268a4e", text_color="white")
-            self.recent_status.configure(text="Все новые моды уже на месте", text_color="#5fd08a")
+            self.btn_download_recent.configure(
+                text="✓  Скачать новые", fg_color=GREEN_COL,
+                hover_color="#2b552c", text_color="#ffffff")
+            self.recent_status.configure(
+                text="Все новые моды уже на месте", text_color="#4ade80")
 
     def _download_recent(self):
         self._start_download("recent", "Скачивание новых модов...")
