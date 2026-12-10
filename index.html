@@ -6,93 +6,340 @@
     <title>Mibanda Mod Loader — Скачать</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: #121214; color: #f4f4f5;
-            min-height: 100vh; display: flex; align-items: center; justify-content: center;
-            padding: 20px;
-        }
-        .card {
-            background: #1a1b1e; border: 1px solid #2c2d32; border-radius: 16px;
-            padding: 40px 36px; max-width: 460px; width: 100%; text-align: center;
-        }
-        h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
-        .subtitle { font-size: 13px; color: #71717a; margin-bottom: 32px; }
-        .download-btn {
-            display: inline-block; width: 100%; padding: 14px 24px;
-            background: #6366f1; color: #fff; border: none; border-radius: 10px;
-            font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none;
-            transition: background 0.15s;
-        }
-        .download-btn:hover { background: #4f46e5; }
-
-        /* Гайд */
-        .guide {
-            margin-top: 32px; padding-top: 24px;
-            border-top: 1px solid #2c2d32; text-align: left;
-        }
-        .guide h2 {
-            font-size: 15px; font-weight: 700; margin-bottom: 16px;
+            background: #121214;
             color: #f4f4f5;
+            line-height: 1.5;
+        }
+
+        /* ---------- Hero ---------- */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        .hero h1 {
+            font-size: 40px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 10px;
+        }
+        .hero .subtitle {
+            font-size: 15px;
+            color: #71717a;
+            margin-bottom: 32px;
+        }
+        .download-btn {
+            display: inline-block;
+            padding: 15px 36px;
+            background: #6366f1;
+            color: #fff;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.15s, transform 0.15s;
+        }
+        .download-btn:hover {
+            background: #4f46e5;
+            transform: translateY(-1px);
+        }
+        .scroll-hint {
+            margin-top: 48px;
+            font-size: 12px;
+            color: #71717a;
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(6px); }
+        }
+
+        /* ---------- Guide ---------- */
+        .guide-section {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 60px 20px 100px;
+        }
+        .guide-section h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 40px;
+        }
+
+        /* ---------- Двухколоночный layout: шаги слева, мок справа ---------- */
+        .guide-layout {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 48px;
+            align-items: center;
+        }
+
+        /* ---------- Steps (левая колонка) ---------- */
+        .steps {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
         }
         .step {
-            display: flex; gap: 12px; margin-bottom: 16px;
-            font-size: 13px; color: #a1a1aa; line-height: 1.55;
+            display: flex;
+            gap: 14px;
         }
         .step-num {
-            flex-shrink: 0; width: 22px; height: 22px; border-radius: 6px;
-            background: #6366f1; color: #fff; font-size: 12px; font-weight: 700;
-            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: #6366f1;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
-        .step b { color: #f4f4f5; font-weight: 600; }
-        .mock-btn {
-            display: inline-block; padding: 3px 8px; border-radius: 6px;
-            font-size: 11px; font-weight: 600; vertical-align: middle;
+        .step-body {
+            font-size: 14px;
+            color: #a1a1aa;
+        }
+        .step-body b { color: #f4f4f5; font-weight: 600; }
+        .inline-btn {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            vertical-align: middle;
             margin: 0 2px;
         }
-        .mock-accent { background: #6366f1; color: #fff; }
-        .mock-dark { background: #121214; color: #f4f4f5; border: 1px solid #2c2d32; }
-        .mock-yellow { background: #f59e0b; color: #1a1b1e; }
+        .inline-dark {
+            background: #1a1b1e;
+            border: 1px solid #2c2d32;
+            color: #f4f4f5;
+        }
+        .inline-yellow {
+            background: #f59e0b;
+            color: #1a1b1e;
+        }
         .note {
-            margin-top: 14px; padding: 10px 12px; background: #121214;
-            border: 1px solid #2c2d32; border-radius: 8px;
-            font-size: 12px; color: #71717a; line-height: 1.5;
+            margin-top: 24px;
+            padding: 14px 16px;
+            background: #1a1b1e;
+            border: 1px solid #2c2d32;
+            border-radius: 10px;
+            font-size: 13px;
+            color: #71717a;
+        }
+        .note b { color: #f4f4f5; }
+
+        /* ---------- Mock window (правая колонка) ---------- */
+        .mock-col {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .mock-window {
+            width: 360px;
+            background: #121214;
+            border: 1px solid #2c2d32;
+            border-radius: 10px;
+            padding: 18px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+            transform: translateY(-16px);
+        }
+        .mock-titlebar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #71717a;
+            margin-bottom: 14px;
+            position: relative;
+        }
+        .mock-titlebar .dots {
+            position: absolute;
+            left: 0;
+            display: flex;
+            gap: 4px;
+        }
+        .mock-titlebar .dots span {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: #2c2d32;
+        }
+        .mock-card {
+            background: #1a1b1e;
+            border: 1px solid #2c2d32;
+            border-radius: 16px;
+            padding: 18px 14px 16px;
+        }
+        .mock-header {
+            text-align: center;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+        .mock-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: #71717a;
+            margin-bottom: 3px;
+        }
+        .mock-path {
+            font-family: Consolas, monospace;
+            font-size: 10px;
+            color: #71717a;
+            margin-bottom: 8px;
+            word-break: break-all;
+        }
+        .mock-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 30px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .mock-btn.dark {
+            background: #121214;
+            color: #f4f4f5;
+            border: 1px solid #2c2d32;
+        }
+        .mock-btn.yellow {
+            background: #f59e0b;
+            color: #1a1b1e;
+            border: none;
+        }
+        .mock-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+        .mock-row .refresh {
+            width: 30px;
+            flex-shrink: 0;
+            background: #121214;
+            color: #71717a;
+            border: 1px solid #2c2d32;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            margin-bottom: 0;
+        }
+        .mock-status {
+            font-size: 10px;
+            color: #71717a;
+            margin-bottom: 12px;
+        }
+        .mock-btn.full {
+            background: #121214;
+            color: #f4f4f5;
+            border: 1px solid #2c2d32;
+            height: 34px;
+            margin-bottom: 0;
+        }
+
+        /* ---------- Адаптив: на узких экранах мок уходит под шаги ---------- */
+        @media (max-width: 820px) {
+            .guide-layout {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+            .mock-window {
+                width: 100%;
+                max-width: 360px;
+                margin: 0 auto;
+                transform: none;
+            }
         }
     </style>
 </head>
 <body>
 
-<div class="card">
+<!-- ================= HERO ================= -->
+<section class="hero">
     <h1>Mibanda Mod Loader</h1>
-    <p class="subtitle">Загрузчик модов для сервера</p>
+    <p class="subtitle">Скачай приложение и получай моды сервера в один клик</p>
+    <a id="download-btn" class="download-btn" href="#">⬇ Скачать последнюю версию</a>
+    <div class="scroll-hint">↓ прокрути вниз, чтобы узнать, как пользоваться</div>
+</section>
 
-    <a id="download-btn" class="download-btn" href="#">
-        ⬇ Скачать последнюю версию
-    </a>
+<!-- ================= GUIDE ================= -->
+<section class="guide-section">
+    <h2>Как установить моды</h2>
 
-    <div class="guide">
-        <h2>Как установить моды</h2>
+    <div class="guide-layout">
+        <!-- Левая колонка: шаги -->
+        <div class="steps">
+            <div class="step">
+                <div class="step-num">1</div>
+                <div class="step-body">
+                    Через <b>Modrinth</b> (а также Prism и другие лаунчеры) найди папку с модами и скопируй путь к ней.
+                </div>
+            </div>
 
-        <div class="step">
-            <span class="step-num">1</span>
-            <span>Через <b>Modrinth</b> (а также Prism и другие лаунчеры) найди папку с модами и скопируй путь к ней.</span>
+            <div class="step">
+                <div class="step-num">2</div>
+                <div class="step-body">
+                    В приложении нажми <span class="inline-btn inline-dark">Выбрать папку</span> и вставь скопированный путь.
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-num">3</div>
+                <div class="step-body">
+                    Нажми на <span class="inline-btn inline-dark">⟳</span> рядом с
+                    <span class="inline-btn inline-yellow">Скачать новые</span>.
+                    Если есть новые неустановленные моды — нажми
+                    <span class="inline-btn inline-yellow">Скачать новые</span>,
+                    после чего придёт уведомление о скачивании недостающих модов.
+                    Если модов совсем нет — жми
+                    <span class="inline-btn inline-dark">Скачать сборку</span>.
+                </div>
+            </div>
+
+            <div class="note">
+                ⚠️ <b>Примечание:</b> если в указанном пути уже есть какая-то иная сборка,
+                то она <b>удалится</b> и заменится на эту.
+            </div>
         </div>
 
-        <div class="step">
-            <span class="step-num">2</span>
-            <span>В приложении нажми <span class="mock-btn mock-dark">Выбрать папку</span> и вставь скопированный путь.</span>
-        </div>
+        <!-- Правая колонка: мок окна -->
+        <div class="mock-col">
+            <div class="mock-window">
+                <div class="mock-titlebar">
+                    <div class="dots"><span></span><span></span><span></span></div>
+                    MibandaModLoader v1.0.0
+                </div>
+                <div class="mock-card">
+                    <div class="mock-header">Mibanda Mod Loader</div>
 
-        <div class="step">
-            <span class="step-num">3</span>
-            <span>Нажми на <span class="mock-btn mock-dark">⟳</span> рядом с <span class="mock-btn mock-yellow">Скачать новые</span>. Если есть новые неустановленные моды — нажми <span class="mock-btn mock-yellow">Скачать новые</span>, после чего придёт уведомление о скачивании недостающих модов. Если модов совсем нет — жми <span class="mock-btn mock-dark">Скачать сборку</span>.</span>
-        </div>
+                    <div class="mock-label">Папка с модами</div>
+                    <div class="mock-path">C:\Users\Player\AppData\Roaming\PrismLauncher\instances\server\minecraft\mods</div>
+                    <div class="mock-btn dark">Выбрать папку</div>
 
-        <div class="note">
-            ⚠️ Примечание: если в указанном пути уже есть какая-то иная сборка, то она <b>удалится</b> и заменится на эту.
+                    <div class="mock-row">
+                        <div class="mock-btn refresh">⟳</div>
+                        <div class="mock-btn yellow" style="margin-bottom:0;">! Скачать новые</div>
+                    </div>
+                    <div class="mock-status">Не хватает модов: 4</div>
+
+                    <div class="mock-btn full">Скачать сборку</div>
+                </div>
+            </div>
         </div>
     </div>
-</div>
+</section>
 
 <script>
     const GITHUB_USER = "eendychan";
